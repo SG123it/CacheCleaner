@@ -6,12 +6,13 @@
 #include <JSONworker.hpp>
 
 //Класс для хранения интерактивных функций. Нужен для разбиения файла main.cpp
-class interactiveLogic {
-private:
-    template <typename InputValue>
-    static InputValue input(std::string msg, bool infinityLoop = false); 
+class interactiveLogic { 
 public:
     
+    //Пользовательская функция принимающая ввод пользователя
+    template <typename InputValue>
+    static InputValue input(std::string msg, bool infinityLoop = false);
+
     //функция для уточнение пользовательских путей и сохранение их 
     static std::vector<std::filesystem::path> UserPathsAsk(bool Recurse_EnterNewPaths = false);
     

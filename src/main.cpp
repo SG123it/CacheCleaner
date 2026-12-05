@@ -120,31 +120,36 @@ int main(int argc, char* argv[]) {
     }
 
     if (!FAST_FLAG && !DRY_RUN_ONLY_FLAG) {
-        //Шаг [1/4] предварительное редактирование preset файла и получение путей из него
-        //------------------------------------
-        if (PresetFile_Content.first) {
-            PresetFile_Content.second = interactiveLogic::DANGER_EditPresetContentAsk(PresetFile_Content.second);
-    
-            for (auto el : JSONworker::get_PresetPaths(PresetFile_Content.second)) {
-                    categories_keys.insert(el.first);
-                    all_categories[el.first].push_back(el.second);
+
+        char action = interactiveLogic::input<char>("Do you want to change paths?\nY - yes | N - no\n\n> ");
+
+        if (action == 'Y' || action == 'y') {
+            //Шаг [1/4] предварительное редактирование preset файла и получение путей из него
+            //------------------------------------
+            if (PresetFile_Content.first) {
+                PresetFile_Content.second = interactiveLogic::DANGER_EditPresetContentAsk(PresetFile_Content.second);
             }
-        }
 
-        //Шаг [2/4] Уточнение пользовательских путей и сохранение 
-        //------------------------------------
-        
-        //Вектор с пользовательскими путями. Если включён флаг FAST интерактивная часть просто пропускается а вектор остаётся пустым
-        std::vector<std::filesystem::path> UserPaths = interactiveLogic::UserPathsAsk();
-        if (!JSONworker::set_UserPaths(UserPaths)) std::cout << "\nUnable to save user paths!";
+            //Шаг [2/4] Уточнение пользовательских путей и сохранение 
+            //------------------------------------
+            
+            //Вектор с пользовательскими путями. Если включён флаг FAST интерактивная часть просто пропускается а вектор остаётся пустым
+            std::vector<std::filesystem::path> UserPaths = interactiveLogic::UserPathsAsk();
+            if (!JSONworker::set_UserPaths(UserPaths)) std::cout << "\nUnable to save user paths!";
 
-        //Добавление пользовательских категорий в общий вектор all_categories
-        categories_keys.insert("UserPaths");
-        for (auto el : UserPaths) all_categories["UserPaths"].push_back(el);
-        
+            //Добавление пользовательских категорий в общий вектор all_categories
+            categories_keys.insert("UserPaths");
+            for (auto el : UserPaths) all_categories["UserPaths"].push_back(el);
+        }    
     }
     //Шаг [3/4] Сканирование
     //------------------------------------
+
+    for (auto el : JSONworker::get_PresetPaths(PresetFile_Content.second)) {
+        categories_keys.insert(el.first);
+        all_categories[el.first].push_back(el.second);
+    }
+
     std::cout << "Preview of total size: \n\n";
     int total_size = 0;
     for (auto catetogy : categories_keys) {
