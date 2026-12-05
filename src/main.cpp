@@ -43,10 +43,15 @@ int main(int argc, char* argv[]) {
     .help("Scan folders without subsequent cleanup.")
     .flag();
 
+    program.add_argument("--disable_Scan", "-ds")
+    .help("Disable category scanning.")
+    .flag();
+
     program.parse_args(argc, argv);
     bool FAST_FLAG = program["--fast"] == true;
     bool VERBOSE_RESULT_FLAG = program["--verbose_result"] == true;
     bool DRY_RUN_ONLY_FLAG = program["--DryRunOnly"] == true;
+    bool DISABLE_SCAN_FLAG = program["--disable_Scan"] == true;
     //---------------------
     //Вывод информации и скачка недостающих файлов
 
@@ -142,33 +147,35 @@ int main(int argc, char* argv[]) {
             for (auto el : UserPaths) all_categories["UserPaths"].push_back(el);
         }    
     }
-    //Шаг [3/4] Сканирование
-    //------------------------------------
 
-    for (auto el : JSONworker::get_PresetPaths(PresetFile_Content.second)) {
-        categories_keys.insert(el.first);
-        all_categories[el.first].push_back(el.second);
-    }
+    if (!DISABLE_SCAN_FLAG) {
+        //Шаг [3/4] Сканирование
+        //------------------------------------
 
-    std::cout << "Preview of total size: \n\n";
-    int total_size = 0;
-    for (auto catetogy : categories_keys) {
-        int size = 0; //МБ
-        for (auto path : all_categories[catetogy]) {
-            size += Folderworker::GetFolderSize(path);
+        for (auto el : JSONworker::get_PresetPaths(PresetFile_Content.second)) {
+            categories_keys.insert(el.first);
+            all_categories[el.first].push_back(el.second);
         }
-        std::cout << "Category " << catetogy << " - " << size << "MB" << std::endl;
-        total_size += size;
+
+        std::cout << "Preview of total size: \n\n";
+        int total_size = 0;
+        for (auto catetogy : categories_keys) {
+            int size = 0; //МБ
+            for (auto path : all_categories[catetogy]) {
+                size += Folderworker::GetFolderSize(path);
+            }
+            std::cout << "Category " << catetogy << " - " << size << "MB" << std::endl;
+            total_size += size;
+        }
+        std::cout << "\nTotal size: " << total_size << "MB" <<  std::endl;
+
+        if (DRY_RUN_ONLY_FLAG) {
+            std::cout << "\n\nPress any key to exit...";
+            std::cin.get();
+
+            return 0;
+        }
     }
-    std::cout << "\nTotal size: " << total_size << "MB" <<  std::endl;
-
-    if (DRY_RUN_ONLY_FLAG) {
-        std::cout << "\n\nPress any key to exit...";
-        std::cin.get();
-
-        return 0;
-    }
-
     //Шаг [4/4] Запуск очистки
     //------------------------------------
     if(!FAST_FLAG) { //Отключение подтверждение с флагом FAST
