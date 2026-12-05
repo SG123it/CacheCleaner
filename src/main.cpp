@@ -185,21 +185,21 @@ int main(int argc, char* argv[]) {
     //Прохождение по всем ключам к категориям
     for (auto catetogy : categories_keys) {
         //Вес удалённых файлов в категории в мб
-        int deleted_mb = 0;
-
-        std::cout << std::endl << catetogy << " : ";
+        unsigned long long int deleted_mb = 0;
 
         //Прохождение по всем путям из вектора с категориями
         for (auto path : all_categories[catetogy]) {
-            int before_size = 0;
-            int after_size = 0;
+            unsigned long long int before_size = 0;
+            unsigned long long int after_size = 0;
 
             try {
                 //Вектор пар для временного хранения результатов. В дальнейшем всё копируется в all_results
                 std::vector<std::pair<bool, std::filesystem::path>> temp_result;
 
                 before_size = Folderworker::GetFolderSize(path);
+
                 temp_result = Folderworker::RecursiveFolderDelete(path, ExternList);
+                
                 after_size = Folderworker::GetFolderSize(path);
 
                 deleted_mb += (before_size - after_size);
@@ -212,7 +212,7 @@ int main(int argc, char* argv[]) {
             }
         }
 
-        std::cout << "Deleted: " << deleted_mb << "mb\n";
+        std::cout << std::endl << catetogy << " : " << "Deleted: " << deleted_mb << "mb" << "\n";
     }
 
     std::cout << "\n---------------\n";
