@@ -24,6 +24,9 @@ int main(int argc, char* argv[]) {
     //Сохранение всех ключей в отдельный вектор для получения доступа к unordered_map выше
     std::set<std::string> categories_keys;
 
+    //Вектор для хранения путей которые нельзя чистить
+    std::vector<std::filesystem::path> ExternList;
+
     //Работа с аргументами
     //---------------------  
     argparse::ArgumentParser program(PROGRAM_NAME,PROGRAM_VERSION);
@@ -71,6 +74,24 @@ int main(int argc, char* argv[]) {
         std::pair<bool, std::string> temp = RequestWorker::DownloadContent(PresetFileUrlStandart);
         PresetFile_Content.first = temp.first;
         PresetFile_Content.second = ( temp.first ? temp.second : std::string());
+
+        if (!PresetFile_Content.first) { //Условие если не удалось получить контент с preset файла
+            const std::string NO_INTERNET_KEY = "NO_INTERNET";
+            #if defined(_WIN32)
+                categories_keys.insert(NO_INTERNET_KEY);
+                for (auto el : NoInternetPaths::Win) {
+                    all_categories[NO_INTERNET_KEY].push_back(std::filesystem::path(el));
+                }
+            #endif
+            #if defined(__linux__)
+                categories_keys.insert(NO_INTERNET_KEY);
+                for (auto el : NoInternetPaths::Linux) {
+                    all_categories[NO_INTERNET_KEY].push_back(std::filesystem::path(el));
+                }
+            #endif
+
+        }
+
     }
 
 
@@ -83,41 +104,7 @@ int main(int argc, char* argv[]) {
         std::pair<bool, std::string> temp = RequestWorker::DownloadContent(ExternListUrlStandart);
         ExternList_Content.first = temp.first;
         ExternList_Content.second = ( temp.first ? temp.second : std::string());
-    }
-
-    //Шаг [1/4] предварительное редактирование preset файла и получение путей из него
-    //------------------------------------
-    if (!PresetFile_Content.first) { //Условие если не удалось получить контент с preset файла
-        const std::string NO_INTERNET_KEY = "NO_INTERNET";
-        #if defined(_WIN32)
-            categories_keys.insert(NO_INTERNET_KEY);
-            for (auto el : NoInternetPaths::Win) {
-                all_categories[NO_INTERNET_KEY].push_back(std::filesystem::path(el));
-            }
-        #endif
-        #if defined(__linux__)
-            categories_keys.insert(NO_INTERNET_KEY);
-            for (auto el : NoInternetPaths::Linux) {
-                all_categories[NO_INTERNET_KEY].push_back(std::filesystem::path(el));
-            }
-        #endif
-
-    }
-    else if (!FAST_FLAG && !DRY_RUN_ONLY_FLAG && PresetFile_Content.first) {
-        PresetFile_Content.second = interactiveLogic::DANGER_EditPresetContentAsk(PresetFile_Content.second);
-    }
-
-    if (PresetFile_Content.first) {
-        for (auto el : JSONworker::get_PresetPaths(PresetFile_Content.second)) {
-                categories_keys.insert(el.first);
-                all_categories[el.first].push_back(el.second);
-        }
-    }
-
-    //Шаг [2/4] Уточнение пользовательских путей и сохранение 
-    //------------------------------------
-    std::vector<std::filesystem::path> ExternList;
-
+    
     if (!ExternList_Content.first && (!FAST_FLAG && !DRY_RUN_ONLY_FLAG)) { //Условие если не удалось получить контент с extern листа
         #if defined(_WIN32)
             for (auto el : NoInternetPaths::Win_Extern) ExternList.push_back(el);
@@ -130,7 +117,23 @@ int main(int argc, char* argv[]) {
         ExternList = JSONworker::get_ExternListPaths(ExternList_Content.second);
     }
     
+    }
+
     if (!FAST_FLAG && !DRY_RUN_ONLY_FLAG) {
+        //Шаг [1/4] предварительное редактирование preset файла и получение путей из него
+        //------------------------------------
+        if (PresetFile_Content.first) {
+            PresetFile_Content.second = interactiveLogic::DANGER_EditPresetContentAsk(PresetFile_Content.second);
+    
+            for (auto el : JSONworker::get_PresetPaths(PresetFile_Content.second)) {
+                    categories_keys.insert(el.first);
+                    all_categories[el.first].push_back(el.second);
+            }
+        }
+
+        //Шаг [2/4] Уточнение пользовательских путей и сохранение 
+        //------------------------------------
+        
         //Вектор с пользовательскими путями. Если включён флаг FAST интерактивная часть просто пропускается а вектор остаётся пустым
         std::vector<std::filesystem::path> UserPaths = interactiveLogic::UserPathsAsk();
         if (!JSONworker::set_UserPaths(UserPaths)) std::cout << "\nUnable to save user paths!";
@@ -138,6 +141,7 @@ int main(int argc, char* argv[]) {
         //Добавление пользовательских категорий в общий вектор all_categories
         categories_keys.insert("UserPaths");
         for (auto el : UserPaths) all_categories["UserPaths"].push_back(el);
+        
     }
     //Шаг [3/4] Сканирование
     //------------------------------------
