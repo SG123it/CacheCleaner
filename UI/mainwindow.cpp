@@ -15,7 +15,6 @@
 #include <QTimer>
 
 #include <exception>
-#include <string>
 
 namespace {
 // Те же адреса и константы, что использовались в консольной версии main.cpp
