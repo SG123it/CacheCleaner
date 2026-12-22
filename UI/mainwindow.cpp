@@ -109,13 +109,13 @@ void MainWindow::loadPathsFromSource()
     // Шаг [1/4] — получение путей из preset файла (или встроенного списка без интернета)
     if (!presetOk) {
         paths.categories_keys.insert(NO_INTERNET_KEY);
-#if defined(_WIN32)
-        for (const auto &el : NoInternetPaths::Win)
-            paths.all_categories[NO_INTERNET_KEY].push_back(std::filesystem::path(el));
-#elif defined(__linux__)
-        for (const auto &el : NoInternetPaths::Linux)
-            paths.all_categories[NO_INTERNET_KEY].push_back(std::filesystem::path(el));
-#endif
+        #if defined(_WIN32)
+                for (const auto &el : NoInternetPaths::Win)
+                    paths.all_categories[NO_INTERNET_KEY].push_back(std::filesystem::path(el));
+        #elif defined(__linux__)
+                for (const auto &el : NoInternetPaths::Linux)
+                    paths.all_categories[NO_INTERNET_KEY].push_back(std::filesystem::path(el));
+        #endif
         appendLog(QStringLiteral("Preset unavailable - using built-in offline paths (NO_INTERNET)."));
     } else {
         try {
@@ -142,14 +142,14 @@ void MainWindow::loadPathsFromSource()
                 appendLog(QStringLiteral("Unable to parse Extern list: ") + QString::fromUtf8(e.what()));
             }
         } else {
-#if defined(_WIN32)
-            for (const auto &el : NoInternetPaths::Win_Extern)
-                externList.push_back(std::filesystem::path(el));
-#elif defined(__linux__)
-            for (const auto &el : NoInternetPaths::Linux_Extern)
-                externList.push_back(std::filesystem::path(el));
-#endif
-            appendLog(QStringLiteral("Extern list unavailable - using built-in offline Extern list."));
+            #if defined(_WIN32)
+                for (const auto &el : NoInternetPaths::Win_Extern)
+                    externList.push_back(std::filesystem::path(el));
+            #elif defined(__linux__)
+                for (const auto &el : NoInternetPaths::Linux_Extern)
+                    externList.push_back(std::filesystem::path(el));
+            #endif
+                appendLog(QStringLiteral("Extern list unavailable - using built-in offline Extern list."));
         }
 
         try {
@@ -324,8 +324,8 @@ void MainWindow::on_launchButton_clicked()
 
     const QString question = QStringLiteral("Start cleaning %1 paths in %2 categories?\n\n"
                                             "Files in those folders will be deleted.")
-                                 .arg(totalCount)
-                                 .arg(paths.categories_keys.size());
+                                            .arg(totalCount)
+                                            .arg(paths.categories_keys.size());
     if (QMessageBox::warning(this, QStringLiteral("CacheCleaner - Launch"), question,
                              QMessageBox::Ok | QMessageBox::Cancel, QMessageBox::Cancel)
         != QMessageBox::Ok) {
@@ -378,9 +378,9 @@ void MainWindow::on_launchButton_clicked()
         appendLog(QStringLiteral("\nVERBOSE RESULT: Total elements - ") + QString::number(count));
         for (unsigned int i = 0; i < count; ++i) {
             appendLog(QStringLiteral("%1 %2 : %3")
-                          .arg(i + 1)
-                          .arg(all_results[i].first ? QStringLiteral("OK") : QStringLiteral("BAD"))
-                          .arg(QString::fromLocal8Bit(all_results[i].second.string().c_str())));
+                    .arg(i + 1)
+                    .arg(all_results[i].first ? QStringLiteral("OK") : QStringLiteral("BAD"))
+                    .arg(QString::fromLocal8Bit(all_results[i].second.string().c_str())));
         }
     } else {
         unsigned int OK_count = 0;
