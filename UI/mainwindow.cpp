@@ -310,7 +310,7 @@ void MainWindow::on_launchButton_clicked()
         return;
     }
 
-    if (paths.all_categories.at("UserPaths").size() > 0 && ui->SaveuserpathsCheckBox->isChecked()) {
+    if (paths.categories_keys.find("UserPaths") != paths.categories_keys.end() && ui->SaveuserpathsCheckBox->isChecked()) {
         bool save_status = JSONworker::set_UserPaths(paths.all_categories.at("UserPaths"));
         
         if (save_status) QMessageBox::information(this, "User paths", "The user paths have been successfully saved.");
