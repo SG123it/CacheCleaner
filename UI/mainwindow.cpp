@@ -17,28 +17,28 @@
 #include <exception>
 
 namespace {
-// Те же адреса и константы, что использовались в консольной версии main.cpp
-const QString PresetFileUrlStandart = QStringLiteral(
-    "https://raw.githubusercontent.com/SG123it/CacheCleaner/refs/heads/main/dependencies/presets.json");
-const QString ExternListUrlStandart = QStringLiteral(
-    "https://raw.githubusercontent.com/SG123it/CacheCleaner/refs/heads/main/dependencies/ExternList.json");
-const std::string NO_INTERNET_KEY = "NO_INTERNET";
+    // Те же адреса и константы, что использовались в консольной версии main.cpp
+    const QString PresetFileUrlStandart = QStringLiteral(
+        "https://raw.githubusercontent.com/SG123it/CacheCleaner/refs/heads/main/dependencies/presets.json");
+    const QString ExternListUrlStandart = QStringLiteral(
+        "https://raw.githubusercontent.com/SG123it/CacheCleaner/refs/heads/main/dependencies/ExternList.json");
+    const std::string NO_INTERNET_KEY = "NO_INTERNET";
 
-QString programVersion()
-{
-    const QString version = QCoreApplication::applicationVersion();
-    return version.isEmpty() ? QStringLiteral("ERROR") : version;
-}
-
-int countPaths(const MainWindow::ParsedPaths &paths)
-{
-    int count = 0;
-    for (const auto &[category, entries] : paths.all_categories) {
-        Q_UNUSED(category);
-        count += static_cast<int>(entries.size());
+    QString programVersion()
+    {
+        const QString version = QCoreApplication::applicationVersion();
+        return version.isEmpty() ? QStringLiteral("ERROR") : version;
     }
-    return count;
-}
+
+    int countPaths(const MainWindow::ParsedPaths &paths)
+    {
+        int count = 0;
+        for (const auto &[category, entries] : paths.all_categories) {
+            Q_UNUSED(category);
+            count += static_cast<int>(entries.size());
+        }
+        return count;
+    }
 } // namespace
 
 MainWindow::MainWindow(QWidget *parent)
@@ -410,11 +410,14 @@ void MainWindow::on_addPathButton_clicked()
     const QString path = ui->addPathLineEdit->text().trimmed();
     if (path.isEmpty())
         return;
+    else if (!std::filesystem::is_directory(path.toStdString())) {
+        QMessageBox::warning(this, QStringLiteral("Path error!"), QStringLiteral("Unable to find path!"));
+        return;
+    }
 
     ParsedPaths paths = parsePathsFromEditor();
     paths.categories_keys.insert("UserPaths");
-    paths.all_categories["UserPaths"].push_back(
-        std::filesystem::path(path.toLocal8Bit().constData()));
+    paths.all_categories["UserPaths"].push_back(std::filesystem::path(path.toLocal8Bit().constData()));
     renderPaths(paths);
     ui->addPathLineEdit->clear();
     statusBar()->showMessage(QStringLiteral("Path added to UserPaths"));
