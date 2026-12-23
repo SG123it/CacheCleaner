@@ -317,12 +317,6 @@ void MainWindow::on_launchButton_clicked()
         else QMessageBox::warning(this, "User paths", "Unable to save user paths! Something went wrong!");
     }
 
-    if (ui->dryRunCheckBox->isChecked()) {
-        appendLog(QStringLiteral("Dry run mode: scanning only, nothing will be deleted."));
-        on_previewButton_clicked();
-        return;
-    }
-
     const QString question = QStringLiteral("Start cleaning %1 paths in %2 categories?\n\n"
                                             "Files in those folders will be deleted.")
                                             .arg(totalCount)

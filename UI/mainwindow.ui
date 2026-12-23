@@ -155,16 +155,6 @@
          </layout>
         </item>
         <item>
-         <widget class="QCheckBox" name="dryRunCheckBox">
-          <property name="toolTip">
-           <string>Scan folders without deleting anything (--DryRunOnly)</string>
-          </property>
-          <property name="text">
-           <string>Dry run (scan only)</string>
-          </property>
-         </widget>
-        </item>
-        <item>
          <widget class="QCheckBox" name="verboseCheckBox">
           <property name="toolTip">
            <string>Show every processed element in the output (--verbose_result)</string>
