@@ -130,42 +130,36 @@ void MainWindow::loadPathsFromSource()
     }
 
     externList.clear();
-    const bool fast = ui->fastCheckBox->isChecked();
 
     // Шаг [2/4] — Extern list и пользовательские пути из UserPaths.json
-    if (!fast) {
-        QString externContent;
-        if (downloadContent(ExternListUrlStandart, externContent)) {
-            try {
-                externList = JSONworker::get_ExternListPaths(externContent.toStdString());
-            } catch (const std::exception &e) {
-                appendLog(QStringLiteral("Unable to parse Extern list: ") + QString::fromUtf8(e.what()));
-            }
-        } else {
-            #if defined(_WIN32)
-                for (const auto &el : NoInternetPaths::Win_Extern)
-                    externList.push_back(std::filesystem::path(el));
-            #elif defined(__linux__)
-                for (const auto &el : NoInternetPaths::Linux_Extern)
-                    externList.push_back(std::filesystem::path(el));
-            #endif
-                appendLog(QStringLiteral("Extern list unavailable - using built-in offline Extern list."));
-        }
-
+    QString externContent;
+    if (downloadContent(ExternListUrlStandart, externContent)) {
         try {
-            const auto userPaths = JSONworker::get_UserPaths();
-            if (!userPaths.empty()) {
-                paths.categories_keys.insert("UserPaths");
-                for (const auto &el : userPaths)
-                    paths.all_categories["UserPaths"].push_back(el);
-            }
-        } catch (...) {
-            // Отсутствие UserPaths.json не является ошибкой
+            externList = JSONworker::get_ExternListPaths(externContent.toStdString());
+        } catch (const std::exception &e) {
+            appendLog(QStringLiteral("Unable to parse Extern list: ") + QString::fromUtf8(e.what()));
         }
     } else {
-        appendLog(QStringLiteral("Fast mode - Extern list and UserPaths skipped."));
+        #if defined(_WIN32)
+            for (const auto &el : NoInternetPaths::Win_Extern)
+                externList.push_back(std::filesystem::path(el));
+        #elif defined(__linux__)
+            for (const auto &el : NoInternetPaths::Linux_Extern)
+                externList.push_back(std::filesystem::path(el));
+        #endif
+            appendLog(QStringLiteral("Extern list unavailable - using built-in offline Extern list."));
     }
 
+    try {
+        const auto userPaths = JSONworker::get_UserPaths();
+        if (!userPaths.empty()) {
+            paths.categories_keys.insert("UserPaths");
+            for (const auto &el : userPaths)
+                paths.all_categories["UserPaths"].push_back(el);
+        }
+    } catch (...) {
+        // Отсутствие UserPaths.json не является ошибкой
+    }
     renderPaths(paths);
 }
 
@@ -316,6 +310,13 @@ void MainWindow::on_launchButton_clicked()
         return;
     }
 
+    if (paths.all_categories.at("UserPaths").size() > 0 && ui->SaveuserpathsCheckBox->isChecked()) {
+        bool save_status = JSONworker::set_UserPaths(paths.all_categories.at("UserPaths"));
+        
+        if (save_status) QMessageBox::information(this, "User paths", "The user paths have been successfully saved.");
+        else QMessageBox::warning(this, "User paths", "Unable to save user paths! Something went wrong!");
+    }
+
     if (ui->dryRunCheckBox->isChecked()) {
         appendLog(QStringLiteral("Dry run mode: scanning only, nothing will be deleted."));
         on_previewButton_clicked();
@@ -427,7 +428,7 @@ void MainWindow::on_clearPathsButton_clicked()
 {
     if (busy)
         return;
-
+    
     ui->pathsTextEdit->clear();
     ui->launchButton->setEnabled(false);
     ui->totalSizeLabel->setText(QStringLiteral("—"));
