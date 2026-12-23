@@ -17,8 +17,6 @@ set(SRC
     "src/main.cpp"
     "src/JSONworker.cpp"
     "src/Folderworker.cpp"
-    "src/Interactive.cpp"
-    # src/RequestWorker.cpp не используется Qt UI: загрузка пресетов идёт через Qt Network
 )
 include_directories(
     "header"
