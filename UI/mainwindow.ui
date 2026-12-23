@@ -46,7 +46,7 @@
       <item>
        <spacer name="headerSpacer">
         <property name="orientation">
-         <enum>Qt::Horizontal</enum>
+         <enum>Qt::Orientation::Horizontal</enum>
         </property>
         <property name="sizeHint" stdset="0">
          <size>
@@ -68,7 +68,7 @@
     <item>
      <widget class="QSplitter" name="mainSplitter">
       <property name="orientation">
-       <enum>Qt::Horizontal</enum>
+       <enum>Qt::Orientation::Horizontal</enum>
       </property>
       <widget class="QGroupBox" name="pathsGroupBox">
        <property name="title">
@@ -84,7 +84,7 @@
            </font>
           </property>
           <property name="lineWrapMode">
-           <enum>QPlainTextEdit::NoWrap</enum>
+           <enum>QPlainTextEdit::LineWrapMode::NoWrap</enum>
           </property>
           <property name="placeholderText">
            <string>Paths will be loaded here. Use [Category] headers to group paths; one path per line.</string>
@@ -142,7 +142,7 @@
           <item>
            <spacer name="sizeSpacer">
             <property name="orientation">
-             <enum>Qt::Horizontal</enum>
+             <enum>Qt::Orientation::Horizontal</enum>
             </property>
             <property name="sizeHint" stdset="0">
              <size>
@@ -194,7 +194,7 @@
         <item>
          <widget class="QPushButton" name="previewButton">
           <property name="text">
-           <string>GetPreviewSize</string>
+           <string>Get Preview size</string>
           </property>
          </widget>
         </item>
