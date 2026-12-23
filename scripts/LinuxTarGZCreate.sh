@@ -3,7 +3,7 @@
 cd ..
 
 mkdir  Output
-cmake -B build -G "Unix Makefiles"
+cmake -B build -G "Ninja"
 cmake --build build
 
 cd dependencies/LINUX
