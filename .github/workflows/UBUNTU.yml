@@ -15,10 +15,28 @@ jobs:
       - name: Install deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ninja-build qt6-base-dev
+          sudo apt-get install -y --no-install-recommends build-essential ninja-build
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
 
       - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
 
       - name: Build
         run: cmake --build build --parallel
+
+      - name: Package
+        run: |
+          cmake --install build --prefix "$GITHUB_WORKSPACE/install"
+          mkdir -p "$GITHUB_WORKSPACE/Output"
+          tar -czf "$GITHUB_WORKSPACE/Output/CacheCleaner-Linux.tar.gz" -C "$GITHUB_WORKSPACE/install" .
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-linux
+          path: Output/*
+          if-no-files-found: error
