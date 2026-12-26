@@ -3,7 +3,9 @@ name: CMake (Linux)
 on:
   pull_request:
     branches: [ "main" ]
-
+  push:
+    branches: [ "Beta", "beta" ]
+    
 jobs:
   build:
     runs-on: ubuntu-latest

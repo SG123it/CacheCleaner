@@ -18,22 +18,21 @@ jobs:
         with:
           version: '6.8.3'
 
-      #- name: Configure
-      #  run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
-#
-      #- name: Build
-      #  run: cmake --build build --parallel
-#
-      #- name: Package
-      #  run: |
-      #    cmake --install build --prefix "$GITHUB_WORKSPACE/install"
-      #    mkdir -p "$GITHUB_WORKSPACE/Output"
-      #    hdiutil create -volname "CacheCleaner" -srcfolder "$GITHUB_WORKSPACE/install/CacheCleaner.app" -ov -format UDZO "$GITHUB_WORKSPACE/Output/CacheCleaner.dmg"
-#
-      #- name: Upload installer
-      #  uses: actions/upload-artifact@v4
-      #  with:
-      #    name: installer-macos
-      #    path: Output/*
-      #    if-no-files-found: error
-#
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Package
+        run: |
+          cmake --install build --prefix "$GITHUB_WORKSPACE/install"
+          mkdir -p "$GITHUB_WORKSPACE/Output"
+          hdiutil create -volname "CacheCleaner" -srcfolder "$GITHUB_WORKSPACE/install/CacheCleaner.app" -ov -format UDZO "$GITHUB_WORKSPACE/Output/CacheCleaner.dmg"
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-macos
+          path: Output/*
+          if-no-files-found: error

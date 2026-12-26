@@ -3,6 +3,8 @@ name: CMake (macOS)
 on:
   pull_request:
     branches: [ "main" ]
+  push:
+    branches: [ "Beta", "beta" ]
 
 jobs:
   build:
@@ -18,8 +20,8 @@ jobs:
         with:
           version: '6.8.3'
 
-      #- name: Configure
-      #  run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
-#
-      #- name: Build
-      #  run: cmake --build build --parallel
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
+
+      - name: Build
+        run: cmake --build build --parallel
