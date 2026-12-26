@@ -31,6 +31,10 @@ private slots:
     void on_clearPathsButton_clicked();
 
 private:
+    /*Переменная которая хранит значение - была ли нажата какая либо кнопка в окошке после очистки(Qmessagebox);
+    В течении сессии пользователь только 1 раз видит сообщение а дальше - нет*/
+    bool SiteInformation_ButtonClicked = false;
+
     // Загрузка путей по тому же сценарию, что и шаги [1/4] и [2/4] в main.cpp
     void loadPathsFromSource();
     // Загрузка содержимого URL через Qt Network (аналог RequestWorker::DownloadContent)

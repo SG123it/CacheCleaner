@@ -13,6 +13,7 @@
 #include <QNetworkRequest>
 #include <QCoreApplication>
 #include <QTimer>
+#include <QDesktopServices>
 
 #include <exception>
 
@@ -379,6 +380,19 @@ void MainWindow::on_launchButton_clicked()
         appendLog(QStringLiteral("| OK = %1 | BAD = %2").arg(OK_count).arg(BAD_count));
         appendLog(QStringLiteral("----------------"));
         appendLog(QStringLiteral("Enable \"Verbose result\" to see every processed element."));
+
+        if (!SiteInformation_ButtonClicked) {
+            auto action = QMessageBox::information(this, "Thank you!", "Thank you for using this product! We would be glad if you visited our website, where you can find more interesting programs!", QMessageBox::Yes, QMessageBox::No);
+            
+            if (action == QMessageBox::Yes) {
+                QUrl url;
+                url.setUrl("https://sg-devel.ru");
+                QDesktopServices::openUrl(url);
+            }
+
+            //Пользователь в течении сессии нажимал кнопку
+            SiteInformation_ButtonClicked = true;
+        }
     }
 
     ui->totalSizeLabel->setText(QStringLiteral("—"));
