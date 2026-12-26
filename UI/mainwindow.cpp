@@ -143,9 +143,19 @@ void MainWindow::loadPathsFromSource()
     try {
         const auto userPaths = JSONworker::get_UserPaths();
         if (!userPaths.empty()) {
-            paths.categories_keys.insert("UserPaths");
-            for (const auto &el : userPaths)
-                paths.all_categories["UserPaths"].push_back(el);
+            auto answer = QMessageBox::information(this, "User paths", "Do you want to use last user paths?", QMessageBox::Yes, QMessageBox::No);
+            if (answer == QMessageBox::Yes) {
+                paths.categories_keys.insert("UserPaths");
+                for (const auto &el : userPaths)
+                    paths.all_categories["UserPaths"].push_back(el);
+            }
+            else {
+                try {
+                    std::filesystem::remove(JSONworker::Get_DefaultUserpaths_Filename());
+                } catch(...) {
+                    QMessageBox::warning(this, "User paths", "Unable to remove user paths file!");
+                }
+                }
         }
     } catch (...) {
         // Отсутствие UserPaths.json не является ошибкой
