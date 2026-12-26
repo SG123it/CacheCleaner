@@ -3,9 +3,15 @@
 #include <iostream>
 #include <vector>
 #include <filesystem>
+#include <unordered_map>
+#include <set>
+
+#include <JSONworker.hpp>
 
 class NoInternetPaths {
 public:
+    const inline static std::string NO_INTERNET_KEY = "NO_INTERNET";
+
     const inline static std::string Win[] = {
         "C:\\Windows\\Temp",
         "$WIN_USERS$\\AppData\\Local\\Temp",
@@ -69,5 +75,61 @@ public:
         "/boot/grub",
         "/boot/efi"
     };
+    const inline static std::string MacOS[] = {
 
+        "/tmp",
+        "/private/var/tmp",
+
+        "~/Library/Caches",
+        "~/Library/Logs",
+        "~/.cache",
+        "~/Library/Caches/pip",
+        "~/Library/Caches/npm",
+        "~/Library/Caches/yarn",
+        "~/Library/Caches/com.apple.dt.Xcode/Downloads",
+
+        "~/Library/Caches/Google/Chrome",
+        "~/Library/Caches/com.google.Chrome",
+        "~/Library/Caches/Chromium",
+        "~/Library/Caches/ru.yandex.desktop.yandex-browser",
+
+        "~/Library/Application Support/Slack/Cache",
+        "~/Library/Application Support/Slack/Service Worker/CacheStorage",
+        "~/Library/Application Support/Code/Cache",
+        "~/Library/Application Support/Code/CachedData",
+        "~/Library/Application Support/Code/GPUCache",
+        
+        "~/Library/Caches/Homebrew",
+        "~/Library/Caches/com.apple.Safari/WebKitCache"
+
+    };
+    const inline static std::string MacOS_Extern[] = {
+        "/",
+        "/System",
+        "/System/Library",
+        "/System/Volumes/Data/System",
+        "/Applications",
+        "/Library",
+        "/usr",
+        "/bin",
+        "/sbin",
+        "/etc",
+        "/var",
+        "/private/var/db",
+        "/private/var/folders",
+        "/dev",
+        "/Volumes",
+        "/cores",
+        "/opt",
+        "~/Library/Keychains",
+        "~/Library/Accounts",
+        "~/Library/Mail",
+        "~/Library/Messages",
+        "~/Library/Preferences",
+        "~/Library/Application Support/MobileSync",
+        "~/Library/Application Support/com.apple.TCC"
+    };
+
+    static JSONworker::PresetsPathsStruct GetOfflinePaths();
+    static std::vector<std::filesystem::path> GetOfflineExternPaths();
 };

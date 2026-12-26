@@ -22,7 +22,6 @@ namespace {
         "https://raw.githubusercontent.com/SG123it/CacheCleaner/refs/heads/main/dependencies/presets.json");
     const QString ExternListUrlStandart = QStringLiteral(
         "https://raw.githubusercontent.com/SG123it/CacheCleaner/refs/heads/main/dependencies/ExternList.json");
-    const std::string NO_INTERNET_KEY = "NO_INTERNET";
 
     QString programVersion()
     {
@@ -30,7 +29,7 @@ namespace {
         return version.isEmpty() ? QStringLiteral("ERROR") : version;
     }
 
-    int countPaths(const MainWindow::ParsedPaths &paths)
+    int countPaths(const JSONworker::PresetsPathsStruct &paths)
     {
         int count = 0;
         for (const auto &[category, entries] : paths.all_categories) {
@@ -104,18 +103,14 @@ void MainWindow::loadPathsFromSource()
 
     QString presetContent;
     const bool presetOk = downloadContent(PresetFileUrlStandart, presetContent);
-    ParsedPaths paths;
+    JSONworker::PresetsPathsStruct paths;
 
     // Шаг [1/4] — получение путей из preset файла (или встроенного списка без интернета)
     if (!presetOk) {
-        paths.categories_keys.insert(NO_INTERNET_KEY);
-        #if defined(_WIN32)
-                for (const auto &el : NoInternetPaths::Win)
-                    paths.all_categories[NO_INTERNET_KEY].push_back(std::filesystem::path(el));
-        #elif defined(__linux__)
-                for (const auto &el : NoInternetPaths::Linux)
-                    paths.all_categories[NO_INTERNET_KEY].push_back(std::filesystem::path(el));
-        #endif
+        auto temp = NoInternetPaths::GetOfflinePaths();
+        paths.all_categories = temp.all_categories;
+        paths.categories_keys = temp.categories_keys;
+
         appendLog(QStringLiteral("Preset unavailable - using built-in offline paths (NO_INTERNET)."));
     } else {
         try {
@@ -140,14 +135,8 @@ void MainWindow::loadPathsFromSource()
             appendLog(QStringLiteral("Unable to parse Extern list: ") + QString::fromUtf8(e.what()));
         }
     } else {
-        #if defined(_WIN32)
-            for (const auto &el : NoInternetPaths::Win_Extern)
-                externList.push_back(std::filesystem::path(el));
-        #elif defined(__linux__)
-            for (const auto &el : NoInternetPaths::Linux_Extern)
-                externList.push_back(std::filesystem::path(el));
-        #endif
-            appendLog(QStringLiteral("Extern list unavailable - using built-in offline Extern list."));
+        externList = NoInternetPaths::GetOfflineExternPaths();
+        appendLog(QStringLiteral("Extern list unavailable - using built-in offline Extern list."));
     }
 
     try {
@@ -163,9 +152,9 @@ void MainWindow::loadPathsFromSource()
     renderPaths(paths);
 }
 
-MainWindow::ParsedPaths MainWindow::parsePathsFromEditor() const
+JSONworker::PresetsPathsStruct MainWindow::parsePathsFromEditor() const
 {
-    ParsedPaths paths;
+    JSONworker::PresetsPathsStruct paths;
     std::string current = "Custom";
 
     const QStringList lines = ui->pathsTextEdit->toPlainText().split('\n');
@@ -192,7 +181,7 @@ MainWindow::ParsedPaths MainWindow::parsePathsFromEditor() const
     return paths;
 }
 
-void MainWindow::renderPaths(const ParsedPaths &paths)
+void MainWindow::renderPaths(const JSONworker::PresetsPathsStruct &paths)
 {
     QString text;
     text += QStringLiteral("# Paths for CacheCleaner v") + programVersion() + QStringLiteral("\n");
@@ -256,7 +245,7 @@ void MainWindow::on_previewButton_clicked()
     if (busy)
         return;
 
-    const ParsedPaths paths = parsePathsFromEditor();
+    const JSONworker::PresetsPathsStruct paths = parsePathsFromEditor();
     const int totalCount = countPaths(paths);
     if (totalCount == 0) {
         appendLog(QStringLiteral("No paths to preview."));
@@ -303,7 +292,7 @@ void MainWindow::on_launchButton_clicked()
     if (busy)
         return;
 
-    const ParsedPaths paths = parsePathsFromEditor();
+    const JSONworker::PresetsPathsStruct paths = parsePathsFromEditor();
     const int totalCount = countPaths(paths);
     if (totalCount == 0) {
         appendLog(QStringLiteral("No paths to clean."));
@@ -410,7 +399,7 @@ void MainWindow::on_addPathButton_clicked()
         return;
     }
 
-    ParsedPaths paths = parsePathsFromEditor();
+    JSONworker::PresetsPathsStruct paths = parsePathsFromEditor();
     paths.categories_keys.insert("UserPaths");
     paths.all_categories["UserPaths"].push_back(std::filesystem::path(path.toLocal8Bit().constData()));
     renderPaths(paths);

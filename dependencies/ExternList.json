@@ -1,4 +1,4 @@
-{
+﻿{
   "Windows": [
     "C:\\Windows",
     "C:\\Windows\\System32",
@@ -34,5 +34,31 @@
     "/boot/efi",
     "/boot/vmlinuz*",
     "/boot/initrd*"
+  ],
+  "MacOS": [
+    "/",
+    "/System",
+    "/System/Library",
+    "/System/Volumes/Data/System",
+    "/Applications",
+    "/Library",
+    "/usr",
+    "/bin",
+    "/sbin",
+    "/etc",
+    "/var",
+    "/private/var/db",
+    "/private/var/folders",
+    "/dev",
+    "/Volumes",
+    "/cores",
+    "/opt",
+    "~/Library/Keychains",
+    "~/Library/Accounts",
+    "~/Library/Mail",
+    "~/Library/Messages",
+    "~/Library/Preferences",
+    "~/Library/Application Support/MobileSync",
+    "~/Library/Application Support/com.apple.TCC"
   ]
 }
