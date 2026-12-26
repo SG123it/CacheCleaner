@@ -5,6 +5,7 @@
 #include <fstream>
 #include <iomanip>
 #include <nlohmann/json.hpp>
+#include <set>
 
 class JSONworker {
 private:
@@ -32,5 +33,9 @@ public:
         return DefaultUserpaths_Filename;
     }
 
+    struct PresetsPathsStruct {
+            std::unordered_map<std::string, std::vector<std::filesystem::path>> all_categories;
+            std::set<std::string> categories_keys;
+    };
 
 };

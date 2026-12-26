@@ -17,6 +17,7 @@ set(SRC
     "src/main.cpp"
     "src/JSONworker.cpp"
     "src/Folderworker.cpp"
+    "src/NoInternetPathsList.cpp"
 )
 include_directories(
     "header"

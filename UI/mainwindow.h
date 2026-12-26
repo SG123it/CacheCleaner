@@ -2,6 +2,7 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include <JSONworker.hpp>
 
 #include <filesystem>
 #include <set>
@@ -19,12 +20,6 @@ class MainWindow : public QMainWindow
     Q_OBJECT
 
 public:
-    struct ParsedPaths {
-        // [категория, вектор путей<fs::path>] — тот же формат, что и в main.cpp
-        std::unordered_map<std::string, std::vector<std::filesystem::path>> all_categories;
-        std::set<std::string> categories_keys;
-    };
-
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow() override;
 
@@ -42,8 +37,8 @@ private:
     bool downloadContent(const QString &url, QString &content) const;
 
     // Чтение/отображение списка путей в левом текстовом поле
-    ParsedPaths parsePathsFromEditor() const;
-    void renderPaths(const ParsedPaths &paths);
+    JSONworker::PresetsPathsStruct parsePathsFromEditor() const;
+    void renderPaths(const JSONworker::PresetsPathsStruct &paths);
 
     void appendLog(const QString &line);
     void setBusy(bool busy);

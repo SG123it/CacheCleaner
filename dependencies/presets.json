@@ -1,4 +1,4 @@
-{
+﻿{
   "Windows": {
     "System_files": [
       "C:\\Windows\\Temp",
@@ -82,6 +82,51 @@
       "~/.config/discord/Cache",
       "~/.config/spotify/Data"
     ]
+  },
+
+  "MacOS": {
+    "User_cache": [
+      "~/Library/Caches",
+      "~/Library/Logs",
+      "~/.cache",
+      "~/Library/Caches/pip",
+      "~/Library/Caches/npm",
+      "~/Library/Caches/yarn",
+      "~/Library/Caches/com.apple.dt.Xcode/Downloads"
+    ],
+    "System_files": [
+      "/tmp",
+      "/private/var/tmp"
+    ],
+    "Browser_files": [
+      "~/Library/Caches/Google/Chrome",
+      "~/Library/Caches/com.google.Chrome",
+      "~/Library/Caches/Chromium",
+      "~/Library/Caches/Mozilla/Firefox",
+      "~/Library/Caches/Firefox",
+      "~/Library/Caches/BraveSoftware/Brave-Browser",
+      "~/Library/Caches/com.brave.Browser",
+      "~/Library/Caches/Microsoft Edge",
+      "~/Library/Caches/com.microsoft.edgemac",
+      "~/Library/Caches/com.operasoftware.Opera",
+      "~/Library/Caches/ru.yandex.desktop.yandex-browser"
+    ],
+    "Popular_apps": [
+      "~/Library/Application Support/Discord/Cache",
+      "~/Library/Application Support/Discord/Code Cache",
+      "~/Library/Application Support/Discord/GPUCache",
+      "~/Library/Application Support/Slack/Cache",
+      "~/Library/Application Support/Slack/Service Worker/CacheStorage",
+      "~/Library/Application Support/Code/Cache",
+      "~/Library/Application Support/Code/CachedData",
+      "~/Library/Application Support/Code/GPUCache",
+      "~/Library/Application Support/Telegram Desktop/tdata/user_data",
+      "~/Library/Caches/com.spotify.client",
+      "~/Library/Application Support/Spotify/PersistentCache",
+      "~/Library/Application Support/Steam/appcache",
+      "~/Library/Caches/Homebrew",
+      "~/Library/Caches/com.apple.Safari/WebKitCache"
+    ]
   }
-  
+
 }
