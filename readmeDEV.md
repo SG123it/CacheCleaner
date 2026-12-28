@@ -7,9 +7,9 @@
 
 ## 📌 О проекте (для разработчиков)
 
-**CacheCleaner** — это графическая утилита для очистки временных файлов и кеша на Windows и Linux, написанная на **C++17** с использованием **Qt 6**. Проект использует гибкую систему пресетов на основе JSON, переменные окружения для динамического формирования путей и список запрещённых путей (Extern list) для защиты системы.
+**CacheCleaner** — это графическая утилита для очистки временных файлов и кеша на Windows, Linux и macOS, написанная на **C++17** с использованием **Qt 6**. Проект использует гибкую систему пресетов на основе JSON, переменные окружения для динамического формирования путей и список запрещённых путей (Extern list) для защиты системы.
 
-Начиная с **V1.7** приложение имеет единое окно Qt (`UI/mainwindow.*`), а точка входа находится в `src/main.cpp`. Ядро очистки вынесено в независимые классы `Folderworker`, `JSONworker` и `NoInternetPaths`, которые не зависят от GUI.
+Начиная с **V1.7** приложение имеет единое окно Qt (`UI/mainwindow.*`), а точка входа находится в `src/main.cpp`. Ядро очистки вынесено в независимые классы `Folderworker`, `JSONworker` и `NoInternetPaths`, которые не зависят от GUI. С **V1.8** добавлена поддержка macOS и CI-сборка установочных файлов для всех трёх ОС.
 
 Основная цель — предоставить настраиваемый инструмент очистки, который можно легко расширять и поддерживать. Проект разработан как учебный, но следует стандартам, приближенным к промышленной разработке.
 
@@ -21,9 +21,9 @@
 
 ```
 CacheCleaner/
-├── .github/workflows/      # CI/CD пайплайны (GitHub Actions: WINDOWS.yml, UBUNTU.yml)
+├── .github/workflows/      # CI/CD пайплайны (WINDOWS/UBUNTU/MACOS.yml и *_SHORT.yml)
 ├── UI/                     # Модуль Qt UI (статическая библиотека UI)
-│   ├── mainwindow.h        # Описание MainWindow и структуры ParsedPaths
+│   ├── mainwindow.h        # Описание MainWindow
 │   ├── mainwindow.cpp      # Загрузка путей, слоты кнопок, очистка, вывод результатов
 │   ├── mainwindow.ui       # Разметка единого окна (Qt Designer)
 │   └── CMakeLists.txt      # Сборка библиотеки UI
@@ -32,9 +32,11 @@ CacheCleaner/
 │   └── LINUX/              # .so зависимости для Linux
 ├── docs/                   # Документация, лицензия, презентации
 ├── header/                 # Заголовочные файлы (.hpp) модулей ядра
-├── include/                # Git-сабмодули (nlohmann/json, argparse)
+│   ├── JSONworker.hpp      # В том числе общая структура PresetsPathsStruct
+│   └── NoInternetPathsList.hpp  # Встроенные офлайн-списки для трёх ОС
+├── include/                # Заголовочные библиотеки (nlohmann/json, argparse)
 ├── scripts/                # Скрипты сборки установщика и архива
-├── src/                    # Исходный код (.cpp) — точка входа и основная логика
+├── src/                    # Исходный код (.cpp) — точка входа, ядро, NoInternetPathsList.cpp
 ├── CMakeLists.txt          # Главный файл сборки CMake
 ├── setup.iss               # Скрипт INNO Setup для создания установщика
 ├── TODO.MD                 # Актуальный список задач и статус разработки
@@ -54,11 +56,11 @@ CacheCleaner/
   - слоты `on_loadPathsButton_clicked`, `on_previewButton_clicked`, `on_launchButton_clicked`, `on_addPathButton_clicked`, `on_clearPathsButton_clicked`;
   - `setBusy()` блокирует элементы управления на время длительных операций и управляет курсором.
 - **`header/` + `src/`** — ядро очистки:
-  - `JSONworker` — парсинг пресетов и Extern list, чтение/запись `UserPaths.json` (используется в сборке);
-  - `Folderworker` — раскрытие `$WIN_USERS$` / `$WIN_DIR$`, подсчёт размера папок, рекурсивное удаление с проверкой Extern list (используется в сборке);
-  - `NoInternetPathsList.hpp` — встроенные списки путей и запрещённых путей для Windows/Linux (используется в сборке);
+  - `JSONworker` — парсинг пресетов и Extern list, чтение/запись `UserPaths.json`, общая структура `JSONworker::PresetsPathsStruct` (`all_categories` + `categories_keys`), используемая и ядром, и UI;
+  - `Folderworker` — раскрытие `$WIN_USERS$` / `$WIN_DIR$`, подсчёт размера папок, рекурсивное удаление с проверкой Extern list;
+  - `NoInternetPaths` (`header/NoInternetPathsList.hpp`, `src/NoInternetPathsList.cpp`) — встроенные офлайн-списки путей и запрещённых путей для Windows/Linux/macOS; методы `GetOfflinePaths()` и `GetOfflineExternPaths()` выбирают нужный набор на этапе компиляции (`#if defined(_WIN32)` / `__linux__` / `__APPLE__`) и кладут пути в категорию `NO_INTERNET`;
   - `Interactive.*`, `RequestWorker.*` — наследие консольной версии (интерактивный ввод и `cpr`-запросы); в текущей сборке не компилируются, так как диалоги заменены Qt-интерфейсом, а сетевые запросы — Qt Network.
-- **`dependencies/`** — конфигурационные JSON-файлы и платформенные зависимости. При клонировании используйте `--recursive` для `include/`.
+- **`dependencies/`** — конфигурационные JSON-файлы (`presets.json` и `ExternList.json` с разделами `Windows`, `Linux`, `MacOS`) и платформенные зависимости.
 - **`docs/`** — включает `CollegeProjectDescription.docx`, `Brief summary.docx`, `Presentation.pptx` и `LICENSE.txt` (Apache License).
 
 ---
@@ -85,32 +87,34 @@ CacheCleaner/
 - **Qt 6.5+** с модулями `Core`, `Widgets`, `Network`, собранный для используемого компилятора.
 - (Опционально) **INNO Setup** — только для сборки установщика.
 
-### Клонирование (с сабмодулями)
+### Клонирование
 
 ```bash
-git clone --recursive https://github.com/SG123it/CacheCleaner.git
+git clone https://github.com/SG123it/CacheCleaner.git
 cd CacheCleaner
 ```
 
 ### Сборка через CMake
 
 ```bash
-# Windows / MinGW (укажите путь к установленному Qt)
-cmake -B build -G "MinGW Makefiles" -DCMAKE_PREFIX_PATH="C:/Qt/6.x/mingw_64"
-cmake --build build
+# Windows / MSYS2 UCRT64 (то же окружение, что используется в CI)
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="C:/msys64/ucrt64"
+cmake --build build --parallel
 
-# Linux (Qt из системы)
-cmake -B build
-cmake --build build
+# Linux / macOS (Qt 6.5+ из системы или установленный через aqt)
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="<путь к Qt>"
+cmake --build build --parallel
 ```
 
-Исполняемый файл `CacheCleaner` появится в `build/` (или `build/Release/` в зависимости от генератора). Корневой `CMakeLists.txt` задаёт макросы `VERSION`, `ProgramName`, `ProgramDescription`, подключает `UI` и генерирует скрипт развёртывания Qt через `qt_generate_deploy_app_script`.
+Исполняемый файл `CacheCleaner` появится в `build/` (на macOS — `CacheCleaner.app`). Корневой `CMakeLists.txt` задаёт макросы `VERSION`, `ProgramName`, `ProgramDescription`, подключает `UI`, добавляет `src/NoInternetPathsList.cpp` и генерирует скрипт развёртывания Qt через `qt_generate_deploy_app_script`.
 
-> Важно: `MainWindow` берёт версию из `QCoreApplication::applicationVersion()`. Если макрос `VERSION` не задан, в интерфейсе отобразится `ERROR`.
+> Важно: `MainWindow` берёт версию из `QCoreApplication::applicationVersion()`. Если макрос `VERSION` не задан, в интерфейсе отобразится `ERROR`. Актуальная версия сборки — `P_VER 1.7` в `CMakeLists.txt` (и `version.txt`), при этом в `setup.iss` пока задан `MyAppVersion "1.0"`.
 
-### Сборка установщика (Windows)
+### Сборка дистрибутивов
 
-Откройте `setup.iss` в INNO Setup и соберите проект (или запустите `scripts/WinSetupCreate.cmd`). Готовый дистрибутив будет создан в папке `Output/`. В состав установщика включаются `build\CacheCleaner.exe`, зависимости из `dependencies\WIN\*` и Qt-плагины из `dependencies\WIN\plugins\*` и `translations\*`.
+* **Windows**: откройте `setup.iss` в INNO Setup и соберите проект (или запустите `scripts/WinSetupCreate.cmd`) → `Output/setup.exe`. В состав установщика включаются `build\CacheCleaner.exe`, зависимости из `dependencies\WIN\*`, Qt-плагины из `dependencies\WIN\plugins\*` и `translations\*`.
+* **Linux**: `scripts/LinuxTarGZCreate.sh` показывает сборку архива из `build/CacheCleaner` и `dependencies/LINUX/`; в CI используется `cmake --install` (с развёртыванием Qt) и `tar -czf` → `CacheCleaner-Linux.tar.gz`.
+* **macOS**: `cmake --install build --prefix ...` формирует самодостаточный `CacheCleaner.app`, затем `hdiutil create` собирает `CacheCleaner.dmg`.
 
 ---
 
@@ -118,9 +122,9 @@ cmake --build build
 
 ### Файлы конфигурации
 
-- **`presets.json`** — основной файл с предустановленными путями, разделёнными на категории по ОС (`Windows` / `Linux`). Загружается по URL `https://raw.githubusercontent.com/SG123it/CacheCleaner/refs/heads/main/dependencies/presets.json`.
-- **`ExternList.json`** — список путей, которые запрещено удалять (`https://raw.githubusercontent.com/SG123it/CacheCleaner/refs/heads/main/dependencies/ExternList.json`). Загружается при каждом запуске; при ошибке используется `NoInternetPaths::Win_Extern` / `Linux_Extern`.
-- **`UserPaths.json`** — пользовательский файл с дополнительными путями. Читается при загрузке путей и записывается через `JSONworker::set_UserPaths()` при запуске очистки, если включён чекбокс `Save user paths`.
+- **`presets.json`** — основной файл с предустановленными путями, разделёнными на категории по ОС (`Windows` / `Linux` / `MacOS`). Загружается по URL `https://raw.githubusercontent.com/SG123it/CacheCleaner/refs/heads/main/dependencies/presets.json`.
+- **`ExternList.json`** — список путей, которые запрещено удалять (`https://raw.githubusercontent.com/SG123it/CacheCleaner/refs/heads/main/dependencies/ExternList.json`; разделы `Windows` / `Linux` / `MacOS`). Загружается при каждом запуске; при ошибке используется `NoInternetPaths::GetOfflineExternPaths()`.
+- **`UserPaths.json`** — пользовательский файл с дополнительными путями. Автоматически подгружается при запуске (секция `[UserPaths]`) и записывается через `JSONworker::set_UserPaths()` при запуске очистки, если включён чекбокс `Save user paths`.
 
 ```json
 {
@@ -141,11 +145,13 @@ cmake --build build
 
 ### Режимы и защита
 
-- **Dry run (scan only)** — вызывает расчёт размера без удаления (аналог прежнего `--DryRunOnly`).
+- **Get Preview size** — подсчёт размера по категориям без удаления (аналог прежнего `--DryRunOnly`; отдельного чекбокса Dry run в Qt-интерфейсе нет).
 - **Verbose result** — выводит каждый обработанный элемент с меткой `OK`/`BAD` (аналог `--verbose_result`).
 - **Save user paths** — сохраняет секцию `[UserPaths]` в `UserPaths.json`.
 - **Extern list** — передаётся в `Folderworker::RecursiveFolderDelete(path, externList)`; текущая реализация проверяет эквивалентность корневого пути списку запрещённых и **не** является полной песочницей для произвольных вложенных путей. Fast-режим, отключавший загрузку Extern list, удалён.
-- **Офлайн-режим** — при недоступности GitHub используются встроенные списки `NoInternetPaths::Win` / `Linux` (категория `NO_INTERNET`) и `*_Extern`.
+- **Офлайн-режим** — при недоступности GitHub используются встроенные списки `NoInternetPaths::GetOfflinePaths()` / `GetOfflineExternPaths()` для Windows/Linux/macOS (категория `NO_INTERNET`; ключ категории добавляется в `categories_keys`).
+
+> Ограничение: `Folderworker::VariablesToText()` раскрывает только `$WIN_USERS$` и `$WIN_DIR$`. Пути с `~` в Linux/macOS-пресетах и офлайн-списках в текущей версии не разворачиваются в домашний каталог.
 
 ### Сетевой слой
 
@@ -157,8 +163,7 @@ cmake --build build
 
 На данный момент в проекте нет выделенного фреймворка для юнит-тестов. Для проверки логики рекомендуется:
 
-- Использовать чекбокс **Dry run (scan only)** для анализа поведения без риска удаления данных.
-- Проверять **Get Preview size** и окно **Output** (с включённым **Verbose result**) на тестовых каталогах.
+- Проверять **Get Preview size** и окно **Output** (с включённым **Verbose result**) на тестовых каталогах — без риска удаления данных.
 - Проверять офлайн-поведение (загрузка `NO_INTERNET` и встроенного Extern list при недоступности GitHub).
 - Проверять сохранение/чтение `UserPaths.json` и работу валидации добавляемых путей.
 - Проверять работу с различными форматами JSON и путями (включая системные), но не на реальных системных каталогах.
@@ -169,9 +174,18 @@ cmake --build build
 
 ## 🔁 CI/CD
 
-Проект использует **GitHub Actions**. Конфигурации находятся в `.github/workflows/WINDOWS.yml` и `UBUNTU.yml`: сборка запускается при пуше и пулл-реквестах в ветку `main` с помощью CMake (`MinGW Makefiles` / `Unix Makefiles`, `Release`).
+Проект использует **GitHub Actions**; конфигурации находятся в `.github/workflows/`:
 
-> Для сборки V1.7 с Qt UI на CI-раннере должен быть установлен **Qt 6.5+** с модулями `Core`, `Widgets`, `Network` и задан `CMAKE_PREFIX_PATH`; также остаётся задача адаптации скриптов сборки из `scripts/` (см. [`TODO.MD`](TODO.MD)).
+| Файл | Событие | Что делает |
+| --- | --- | --- |
+| `WINDOWS.yml` | `push` в `main` | MSYS2 `UCRT64` + `mingw-w64-ucrt-x86_64-qt6`, CMake/Ninja, INNO Setup → артефакт `installer-windows` (`Output/*.exe`) |
+| `UBUNTU.yml` | `push` в `main` | `jurplel/install-qt-action@v4` (Qt 6.8.3), CMake/Ninja, `cmake --install` + tar.gz → артефакт `installer-linux` |
+| `MACOS.yml` | `push` в `main` | `jurplel/install-qt-action@v4` (Qt 6.8.3), CMake/Ninja, `cmake --install` + `hdiutil` (dmg) → артефакт `installer-macos` |
+| `*_SHORT.yml` | `pull_request` в `main`, `push` в `Beta`/`beta` | быстрая проверка сборки без упаковки и загрузки артефактов |
+
+При сборке на Windows префикс Qt вычисляется из выхода `msys2-location` (`.../ucrt64`), а не задаётся жёстко. На Linux/macOS префикс берётся из переменной `QT_ROOT_DIR`, которую выставляет `install-qt-action`.
+
+> Система проверки и установки обновлений в V1.8 сознательно не реализована: установщики пока публикуются только как артефакты workflow, а не как GitHub Releases (см. [`TODO.MD`](TODO.MD)).
 
 ---
 
