@@ -10,6 +10,8 @@ std::vector<std::pair<std::string, std::filesystem::path>> JSONworker::get_Prese
         OS = "Windows";
     #elif defined(__linux__)
         OS = "Linux";
+    #elif defined(__APPLE__)
+        OS = "MacOS";
     #else
         #error "Unsupported OS"
     #endif
@@ -38,6 +40,8 @@ std::vector<std::filesystem::path> JSONworker::get_ExternListPaths(const std::st
         OS = "Windows";
     #elif defined(__linux__)
         OS = "Linux";
+    #elif defined(__APPLE__)
+        OS = "MacOS";
     #else
         #error "Unsupported OS"
     #endif
